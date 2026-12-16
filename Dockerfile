@@ -1,6 +1,6 @@
 # Monolito Nuxt 4: SPA + API (Nitro) num processo Node, não-root, na porta 8080 com /healthz.
 # Imagem base sempre por digest (a mesma do Makefile).
-FROM node:26.13.0-alpine@sha256:8996bb5821d62a8fd9bb27c1cb07462f3fdce6e47d640c6a881ead0b064ce216 AS build
+FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 # `nuxt build` já roda o prepare; sem scripts de install o npm ci não depende do código.
@@ -9,13 +9,13 @@ COPY . .
 RUN npm run build
 
 # SDK do OpenTelemetry, fora do bundle do Nitro (otel/instrumentation.mjs).
-FROM node:26.13.0-alpine@sha256:8996bb5821d62a8fd9bb27c1cb07462f3fdce6e47d640c6a881ead0b064ce216 AS otel
+FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS otel
 WORKDIR /otel
 COPY otel/package.json otel/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 COPY otel/instrumentation.mjs ./
 
-FROM node:26.13.0-alpine@sha256:8996bb5821d62a8fd9bb27c1cb07462f3fdce6e47d640c6a881ead0b064ce216
+FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 ARG VERSION=dev
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
